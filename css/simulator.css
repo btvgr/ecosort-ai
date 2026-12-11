@@ -1,0 +1,55 @@
+.container.sim-active > :not(#simulador-3d, footer) { display: none; }
+.sim-intro { align-items: end; }
+.sim-grid { display: grid; grid-template-columns: minmax(158px, .85fr) minmax(0, 3.4fr) minmax(190px, 1fr); gap: 12px; align-items: start; }
+.sim-inventory-list, .sim-recognition-body { padding: 12px; }
+.sim-inventory-list section + section { margin-top: 12px; }
+.sim-inventory-list h3 { color: var(--accent); margin: 0 0 5px; }
+.sim-inventory-list button { display: block; width: 100%; text-align: left; padding: 7px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); font-size: .88rem; }
+.sim-inventory-list button:hover:not(:disabled), .sim-inventory-list button[aria-pressed="true"] { background: var(--surface); border-color: var(--line); }
+.sim-inventory-list button[aria-pressed="true"] { border-color: var(--accent); }
+.sim-stage { position: relative; height: clamp(350px, min(45vw, 58vh), 600px); background: #111f29; }
+.sim-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.sim-quick-deposit { position: absolute; z-index: 1; left: 50%; bottom: 13px; transform: translateX(-50%); white-space: nowrap; box-shadow: 0 3px 13px #08141dbb; }
+.sim-stage canvas.grabbing { cursor: grabbing; }
+.sim-tools, .sim-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.sim-tools { padding: 10px 12px; border-top: 1px solid var(--line); }
+.sim-tools label, .sim-recognition-body label { font-size: .85rem; color: var(--muted); }
+.sim-tools select, .sim-recognition-body select { margin-left: 0; }
+.sim-tools [aria-pressed="true"] { border-color: var(--green); color: var(--green); }
+.sim-help { color: var(--muted); font-size: .83rem; padding: 0 12px 10px; line-height: 1.4; }
+.sim-technical-info { color: #b9e5f8; }
+.sim-viewer:fullscreen { display: flex; flex-direction: column; width: 100%; height: 100%; border-radius: 0; }
+.sim-viewer:fullscreen .sim-stage { flex: 1; height: auto; min-height: 0; }
+.sim-recognition-body canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 6px; background: #0b1720; }
+.sim-presence { margin: 7px 0 12px; font-size: .86rem; color: var(--muted); }
+.sim-presence[data-present="true"] { color: var(--green); }
+.sim-recognition-body label { display: block; margin-bottom: 4px; }
+#sim-engine-label { margin-top: 8px; }
+.sim-recognition-body select { width: 100%; }
+.sim-result { margin: 12px 0 0; font-size: .85rem; }
+.sim-result div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 7px 0; }
+.sim-result dd { margin: 0; text-align: right; font-weight: 650; overflow-wrap: anywhere; }
+.sim-result dt, .sim-actionbar p { color: var(--muted); }
+.sim-actionbar { grid-column: 1 / -1; padding: 12px; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.sim-actionbar p { margin-top: 4px; font-size: .9rem; }
+.sim-events { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; width: 100%; }
+.sim-events:empty { display: none; }
+.sim-events li { padding: 4px 7px; border-radius: 5px; background: var(--surface); color: var(--muted); font-size: .82rem; }
+@media (max-width: 1120px) {
+  .topbar-inner { flex-wrap: wrap; }
+  .sim-grid { grid-template-columns: minmax(145px, 1fr) minmax(0, 3fr); }
+  .sim-recognition { grid-column: 1 / -1; }
+  .sim-recognition-body { display: grid; grid-template-columns: minmax(110px, 165px) minmax(0, 1fr); column-gap: 13px; align-items: start; }
+}
+@media (max-width: 710px) {
+  nav { flex-wrap: wrap; column-gap: 12px; }
+  nav a { min-height: 38px; }
+  .sim-grid { grid-template-columns: minmax(0, 1fr); }
+  .sim-viewer { order: -1; }
+  .sim-actionbar { order: 1; }
+  .sim-recognition { order: 2; }
+  .sim-intro { align-items: start; }
+  .sim-stage { height: clamp(320px, 90vw, 465px); }
+  .sim-inventory-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .sim-inventory-list section + section { margin: 0; }
+}

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1720">
+  <meta name="description" content="Estación virtual de clasificación de residuos con inteligencia artificial.">
+  <title>EcoSort AI — Sistema inteligente de clasificación de residuos</title>
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/simulator.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#principal">Saltar al contenido</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#principal">
+        <img src="./assets/logo.svg" alt="" width="40" height="40">
+        <span>EcoSort <b>AI</b><small>Clasificación de residuos</small></span>
+      </a>
+      <nav aria-label="Secciones">
+        <a href="#estacion" aria-current="location">Estación</a>
+        <a href="#estadisticas">Estadísticas</a>
+        <a href="#simulador-3d">Simulador 3D</a>
+        <a href="#proyecto">Proyecto</a>
+      </nav>
+      <div class="top-actions">
+        <span class="system-status"><i></i><span id="system-status">Simulación lista</span></span>
+        <div class="mode-control" role="group" aria-label="Modo de operación">
+          <button id="mode-demo" type="button" aria-pressed="true">Demo</button>
+          <button id="mode-ai" type="button" aria-pressed="false">IA</button>
+        </div>
+        <button class="icon-button" id="sound" type="button" aria-label="Sonido" aria-pressed="true" title="Silenciar sonido"><svg aria-hidden="true"><use href="./assets/icons.svg#volume"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="principal" class="container">
+    <div class="page-intro">
+      <div>
+        <h1>Centro de clasificación</h1>
+        <p>Sistema inteligente de clasificación de residuos</p>
+      </div>
+      <button class="button neutral" id="settings" type="button"><svg aria-hidden="true"><use href="./assets/icons.svg#settings"/></svg> Configuración</button>
+    </div>
+
+    <div class="monitor-grid">
+      <section class="panel camera-panel" aria-labelledby="camera-heading">
+        <div class="panel-header">
+          <div class="heading-icon"><svg aria-hidden="true"><use href="./assets/icons.svg#camera"/></svg></div>
+          <h2 id="camera-heading">Cámara de detección</h2>
+          <span class="chip" id="camera-chip">En espera</span>
+        </div>
+        <div class="viewfinder" id="viewfinder">
+          <video id="video" autoplay playsinline muted aria-label="Imagen en directo de la cámara"></video>
+          <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="scanline"></span></div>
+          <div class="camera-placeholder" id="camera-placeholder">
+            <div class="camera-glyph"><svg aria-hidden="true"><use href="./assets/icons.svg#camera"/></svg></div>
+            <strong>Cámara inactiva</strong>
+            <span>Iníciala para visualizar los residuos.</span>
+          </div>
+          <span class="view-caption"><i></i><span id="view-caption">SIN SEÑAL</span></span>
+        </div>
+        <div class="camera-actions">
+          <button class="button primary" id="start-camera" type="button"><svg aria-hidden="true"><use href="./assets/icons.svg#play"/></svg> Iniciar cámara</button>
+          <button class="button neutral" id="stop-camera" type="button" disabled><svg aria-hidden="true"><use href="./assets/icons.svg#stop"/></svg> Detener</button>
+          <select id="camera-select" aria-label="Seleccionar cámara"><option value="">Cámara predeterminada</option></select>
+        </div>
+        <p class="inline-message" id="camera-message" role="status" hidden></p>
+      </section>
+
+      <section class="panel ai-panel" aria-labelledby="ai-heading">
+        <div class="panel-header">
+          <div class="heading-icon"><svg aria-hidden="true"><use href="./assets/icons.svg#scan"/></svg></div>
+          <h2 id="ai-heading">Reconocimiento CLIP</h2>
+          <span class="chip" id="model-status" role="status">Sin cargar</span>
+        </div>
+        <div class="ai-content">
+          <div class="prediction">
+            <div><span class="metric-label" id="prediction-metric">Descripción más afín</span><strong id="prediction-label">Sin lectura</strong></div>
+            <div><span class="metric-label" id="confidence-metric">Puntuación del grupo</span><strong id="confidence">—</strong></div>
+          </div>
+          <div class="track confidence-track" aria-hidden="true"><span id="confidence-bar"></span></div>
+          <div class="association"><span id="category-metric">Grupo mejor puntuado</span><strong id="assigned-category">—</strong></div>
+          <dl class="model-scores" id="model-scores" aria-label="Puntuaciones de CLIP" hidden>
+            <div class="paper"><dt>Papel</dt><dd id="score-paper">—</dd></div>
+            <div class="plastic"><dt>Plástico</dt><dd id="score-plastic">—</dd></div>
+            <div class="other"><dt>Otros residuos</dt><dd id="score-other">—</dd></div>
+            <div><dt>Sin residuo</dt><dd id="score-empty">—</dd></div>
+          </dl>
+          <p class="model-explanation" id="model-explanation">CLIP compara la imagen con descripciones. Sus puntuaciones son relativas a esas descripciones y no garantizan el material.</p>
+          <progress id="model-progress" class="model-progress" max="100" aria-label="Progreso de descarga de CLIP" hidden></progress>
+          <p class="recognition-status" id="recognition-status" role="status"></p>
+          <div class="scan-actions"><button class="button primary" id="scan" type="button" disabled><svg aria-hidden="true"><use href="./assets/icons.svg#scan"/></svg> Escanear objeto</button><button class="button neutral" id="confirm-removal" type="button" hidden>Confirmar retiro</button><button class="button neutral" id="use-mobilenet" type="button" hidden>Usar MobileNet</button></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel station" id="estacion" aria-labelledby="station-heading">
+      <div class="panel-header">
+        <div class="heading-icon"><svg aria-hidden="true"><use href="./assets/icons.svg#boxes"/></svg></div>
+        <div><h2 id="station-heading">Estación virtual</h2><p>Contenedores de clasificación</p></div>
+        <span class="chip demo-chip" id="station-mode"><i></i> Simulación manual</span>
+      </div>
+      <div class="station-actions">
+        <p id="station-status" role="status"></p>
+        <div class="demo-actions" id="demo-actions" aria-label="Simular clasificación"></div>
+      </div>
+      <div class="bin-grid" id="bins"></div>
+    </section>
+
+    <section class="panel statistics" id="estadisticas" aria-labelledby="stats-heading">
+      <div class="panel-header">
+        <div class="heading-icon"><svg aria-hidden="true"><use href="./assets/icons.svg#chart"/></svg></div>
+        <div><h2 id="stats-heading">Estadísticas de clasificación</h2><p>Actividad guardada en este navegador</p></div>
+      </div>
+      <div class="stats-content">
+        <div class="stats-overview">
+          <div class="stats-total"><span class="metric-label">Total clasificado</span><strong id="total">0</strong></div>
+          <div class="distribution"><h3>Distribución por material</h3><div class="distribution-track" id="distribution" role="img" aria-label="Sin residuos clasificados"></div><div class="distribution-legend" id="distribution-legend"></div></div>
+        </div>
+        <div class="history-heading">
+          <h3>Historial</h3>
+          <div class="history-actions">
+            <button class="button neutral" id="export" type="button" disabled><svg aria-hidden="true"><use href="./assets/icons.svg#download"/></svg> Exportar CSV</button>
+            <button class="button neutral" id="reset" type="button" disabled><svg aria-hidden="true"><use href="./assets/icons.svg#reset"/></svg> Reiniciar</button>
+          </div>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tabla de historial">
+          <table><thead><tr><th scope="col">Hora</th><th scope="col">Categoría</th><th scope="col">Objeto o descripción</th><th scope="col">Puntuación</th><th scope="col">Origen</th></tr></thead><tbody id="history"></tbody></table>
+        </div>
+        <p class="inline-message" id="storage-message" role="status" hidden></p>
+      </div>
+    </section>
+
+    <section class="panel project" id="proyecto" aria-labelledby="project-heading">
+      <div class="panel-header">
+        <div class="heading-icon"><svg aria-hidden="true"><use href="./assets/icons.svg#leaf"/></svg></div>
+        <h2 id="project-heading">Sobre EcoSort AI</h2>
+      </div>
+      <div class="project-content">
+        <p>Los residuos reciclables pierden valor cuando se mezclan con otros desechos. EcoSort AI explora cómo automatizar la separación inicial de papel y plástico.</p>
+        <ol class="project-flow" aria-label="Flujo de clasificación"><li>Cámara</li><li>Modelo de IA</li><li>Controlador</li><li>Contenedor</li></ol>
+        <div class="project-details">
+          <div><h3>Reconocimiento por imagen</h3><p>CLIP compara el recorte del marco con descripciones de residuos y superficies vacías. MobileNet, el motor alternativo, reconoce objetos de ImageNet que EcoSort asocia con los contenedores mediante reglas.</p></div>
+          <div><h3>Implementación física</h3><p>Una futura estación podría usar una cámara, un microcontrolador, servomotores, LEDs, un buzzer y un sensor de presencia.</p></div>
+          <div><h3>Límites del prototipo</h3><p>La iluminación y el fondo afectan a ambos motores. El material y la reciclabilidad son estimaciones. Confirma el retiro del objeto antes de otro escaneo. Las tapas, los LEDs y el buzzer se simulan en el navegador.</p></div>
+        </div>
+      </div>
+    </section>
+    <section id="simulador-3d" aria-labelledby="sim-title" hidden>
+      <div class="page-intro sim-intro">
+        <div><h1 id="sim-title">Simulador 3D</h1><p>Prototipo conceptual · 90 × 80 × 50 cm</p></div>
+        <a class="button neutral" href="#principal">Volver a la estación</a>
+      </div>
+      <p id="sim-load" class="recognition-status" role="status">Cargando el entorno 3D…</p>
+      <div id="sim-content" class="sim-grid" hidden>
+        <aside class="panel sim-inventory" aria-labelledby="sim-inventory-title">
+          <div class="panel-header"><div class="heading-icon"><svg aria-hidden="true"><use href="./assets/icons.svg#boxes"/></svg></div><h2 id="sim-inventory-title">Inventario</h2></div>
+          <div class="sim-inventory-list" id="sim-inventory"></div>
+        </aside>
+        <div class="panel sim-viewer" id="sim-viewer">
+          <div class="sim-stage" id="sim-stage" aria-label="Vista interactiva del prototipo">
+            <button class="button primary sim-quick-deposit" id="sim-quick-deposit" type="button" hidden>Depositar residuo</button>
+          </div>
+          <div class="sim-tools">
+            <label for="sim-view">Vista</label>
+            <select id="sim-view">
+              <option value="perspective">Perspectiva</option><option value="front">Frontal</option>
+              <option value="left">Lateral izquierda</option><option value="right">Lateral derecha</option>
+              <option value="back">Trasera</option><option value="top">Superior</option><option value="bottom">Inferior</option>
+            </select>
+            <button class="button neutral" id="sim-reset-view" type="button">Restablecer vista</button>
+            <button class="button neutral" id="sim-fullscreen" type="button">Pantalla completa</button>
+            <button class="button neutral" id="sim-technical" type="button" aria-pressed="false">Vista técnica</button>
+            <button class="button neutral" id="sim-explode" type="button" aria-pressed="false" hidden>Vista explosionada</button>
+          </div>
+          <p class="sim-help" id="sim-help">Arrastra el fondo para orbitar, usa la rueda para acercar y el botón derecho para desplazar la vista. Arrastra el residuo sobre la bandeja.</p>
+          <p class="sim-help sim-technical-info" id="sim-tech-info" role="status" hidden></p>
+          <div class="sim-tools" id="sim-tech-labels" aria-label="Componentes del prototipo" hidden></div>
+        </div>
+        <aside class="panel sim-recognition" aria-labelledby="sim-recognition-title">
+          <div class="panel-header"><div class="heading-icon"><svg aria-hidden="true"><use href="./assets/icons.svg#camera"/></svg></div><h2 id="sim-recognition-title">Cámara virtual</h2></div>
+          <div class="sim-recognition-body">
+            <canvas id="sim-preview" width="224" height="224" aria-label="Imagen de la cámara virtual del prototipo"></canvas>
+            <div class="sim-recognition-controls">
+              <p class="sim-presence" id="sim-presence">Zona libre</p>
+              <label for="sim-mode">Clasificación</label>
+              <select id="sim-mode">
+                <option value="metadata">Simulación virtual</option><option value="ai">IA sobre imagen 3D</option>
+              </select>
+              <label for="sim-engine" id="sim-engine-label" hidden>Motor de IA</label>
+              <select id="sim-engine" hidden><option value="clip">CLIP</option><option value="mobilenet">MobileNet local</option></select>
+              <p class="model-explanation" id="sim-mode-help"></p>
+              <dl class="sim-result">
+                <div><dt>Resultado</dt><dd id="sim-object">—</dd></div>
+                <div><dt>Categoría</dt><dd id="sim-category">—</dd></div>
+                <div><dt>Puntuación</dt><dd id="sim-score">—</dd></div>
+              </dl>
+            </div>
+          </div>
+        </aside>
+        <div class="panel sim-actionbar">
+          <div><h2>Estado del prototipo</h2><p id="sim-status" role="status"></p></div>
+          <div class="sim-actions">
+            <button class="button neutral" id="sim-rotate" type="button">Girar objeto</button>
+            <button class="button neutral" id="sim-center" type="button">Acercar a la cámara</button>
+            <button class="button primary" id="sim-deposit" type="button">Depositar</button>
+            <button class="button neutral" id="sim-remove" type="button">Retirar objeto</button>
+            <button class="button neutral" id="sim-reset" type="button">Reiniciar simulación</button>
+          </div>
+          <ol id="sim-events" class="sim-events" aria-label="Eventos de esta sesión"></ol>
+        </div>
+      </div>
+    </section>
+    <footer><img src="./assets/logo.svg" width="23" height="23" alt=""> EcoSort AI <span>Prototipo de clasificación inteligente</span></footer>
+  </main>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <div class="dialog-heading"><h2 id="settings-title">Configuración de reconocimiento</h2><button class="icon-button" type="button" data-close aria-label="Cerrar configuración"><svg aria-hidden="true"><use href="./assets/icons.svg#close"/></svg></button></div>
+      <label for="recognition-engine">Motor de reconocimiento</label>
+      <select id="recognition-engine"><option value="clip">CLIP</option><option value="mobilenet">MobileNet</option></select>
+      <label for="threshold">Umbral de <span id="threshold-metric">puntuación</span> <output for="threshold" id="threshold-value">58%</output></label>
+      <input id="threshold" type="range" min="50" max="100" step="1" value="58">
+      <p id="engine-help">CLIP descarga aproximadamente 154 MB de pesos la primera vez. MobileNet se carga desde los archivos del proyecto y puede usarse sin internet.</p>
+      <div class="dialog-actions"><button class="button neutral" type="button" data-close>Cancelar</button><button class="button primary" type="submit">Guardar</button></div>
+    </form>
+  </dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog">
+      <h2 id="reset-title">¿Reiniciar estadísticas?</h2>
+      <p>Se borrarán los contadores y el historial de este navegador.</p>
+      <div class="dialog-actions"><button class="button neutral" value="cancel" autofocus>Cancelar</button><button class="button danger" value="reset">Borrar historial</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
